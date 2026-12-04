@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PsikoDestek - Yönetim Paneli</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f9; margin: 0; padding: 30px; color: #333; }
+        .container { max-width: 1000px; margin: 0 auto; background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.06); }
+        .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #eef2f5; padding-bottom: 15px; margin-bottom: 25px; }
+        h1 { margin: 0; font-size: 22px; color: #2c3e50; }
+        .badge { background: #e3f2fd; color: #1976d2; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { text-align: left; padding: 14px; border-bottom: 1px solid #eef2f5; font-size: 14px; }
+        th { background: #f8fafc; color: #555; font-weight: 600; }
+        tr:hover { background: #fafcff; }
+        .btn-sil { background: #ffebee; color: #d32f2f; border: none; padding: 6px 12px; border-radius: 6px; cursor: pointer; font-weight: 600; }
+        .btn-sil:hover { background: #ffcdd2; }
+        .bos { text-align: center; padding: 40px; color: #888; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>PsikoDestek | Gelen Danışan Talepleri</h1>
+            <span class="badge" id="toplam-sayi">Yükleniyor...</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ad Soyad</th>
+                    <th>E-posta</th>
+                    <th>Konu</th>
+                    <th>Mesaj</th>
+                    <th>İşlem</th>
+                </tr>
+            </thead>
+            <tbody id="mesaj-listesi">
+                <tr><td colspan="5" class="bos">Veritabanından kayıtlar çekiliyor...</td></tr>
+            </tbody>
+        </table>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+        import { getFirestore, collection, getDocs, deleteDoc, doc, query, orderBy } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAHZB7f6OAaOcdHa7A53E3iYX0W2Gz2iq4",
+            authDomain: "psikodestek-500c9.firebaseapp.com",
+            projectId: "psikodestek-500c9",
+            storageBucket: "psikodestek-500c9.firebasestorage.app",
+            messagingSenderId: "997849166869",
+            appId: "1:997849166869:web:0f42221d246a98796dca1c",
+            measurementId: "G-7EYN3W01RX"
+        };
+
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+
+        async function mesajlariGetir() {
+            const tablo = document.getElementById("mesaj-listesi");
+            const sayac = document.getElementById("toplam-sayi");
+
+            try {
+                const q = query(collection(db, "mesajlar"), orderBy("tarih", "desc"));
+                const sorguSonucu = await getDocs(q);
+
+                sayac.innerText = `Toplam ${sorguSonucu.size} Talep`;
+
+                if (sorguSonucu.empty) {
+                    tablo.innerHTML = '<tr><td colspan="5" class="bos">Henüz kayıtlı bir mesaj bulunmuyor.</td></tr>';
+                    return;
+                }
+
+                tablo.innerHTML = "";
+                sorguSonucu.forEach((belge) => {
+                    const veri = belge.data();
+                    const satir = document.createElement("tr");
+                    satir.innerHTML = `
+                        <td><strong>${veri.adSoyad || "-"}</strong></td>
+                        <td>${veri.eposta || "-"}</td>
+                        <td>${veri.konu || "-"}</td>
+                        <td>${veri.mesaj || "-"}</td>
+                        <td><button class="btn-sil" data-id="${belge.id}">Sil</button></td>
+                    `;
+                    tablo.appendChild(satir);
+                });
+
+                document.querySelectorAll(".btn-sil").forEach(buton => {
+                    buton.addEventListener("click", async function() {
+                        const id = this.getAttribute("data-id");
+                        await deleteDoc(doc(db, "mesajlar", id));
+                        mesajlariGetir();
+                    });
+                });
+            } catch (hata) {
+                tablo.innerHTML = `<tr><td colspan="5" class="bos">Hata oluştu: ${hata.message}</td></tr>`;
+            }
+        }
+
+        mesajlariGetir();
+    </script>
+</body>
+</html>
