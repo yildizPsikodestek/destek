@@ -126,7 +126,7 @@ document.getElementById('appointment-form').addEventListener('submit', function(
 </script>
 
 
-    <script type="module">
+   <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
   import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
 
@@ -162,12 +162,17 @@ document.getElementById('appointment-form').addEventListener('submit', function(
 
     try {
       await addDoc(collection(db, "mesajlar"), formVerisi);
-      alert("Mesajınız başarıyla veritabanına kaydedildi!");
-      form.reset();
+      document.querySelector(".iletisim-form-alani").innerHTML = `
+        <div style="text-align: center; padding: 40px 20px;">
+          <i class="fas fa-check-circle" style="font-size: 54px; color: #4a90e2; margin-bottom: 15px;"></i>
+          <h3 style="margin-bottom: 10px; color: #2c3e50;">Mesajınız İletildi!</h3>
+          <p style="color: #666; line-height: 1.6; margin-bottom: 25px;">Teşekkür ederiz. Uzman ekibimiz en kısa sürede belirttiğiniz e-posta adresi üzerinden size geri dönüş sağlayacaktır.</p>
+          <button onclick="location.reload()" class="btn-gonder" style="width: auto; padding: 12px 28px;">Yeni Mesaj Gönder</button>
+        </div>
+      `;
     } catch (hata) {
       console.error("Veritabanı hatası:", hata);
-      alert("Bir hata oluştu: " + hata.message);
-    } finally {
+      alert("Mesajınız iletilirken teknik bir aksaklık oluştu. Lütfen tekrar deneyiniz.");
       gonderButonu.disabled = false;
       gonderButonu.innerText = "Mesajı Gönder";
     }
