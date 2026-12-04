@@ -45,23 +45,23 @@
                     </div>
                 </div>
 
-                <div class="iletisim-form-alani">
-    <form action="#" class="iletisim-formu" id="appointment-form">
+     <div class="iletisim-form-alani">
+    <form class="iletisim-formu" id="appointment-form">
         <div class="form-grup">
             <label>Adınız Soyadınız</label>
-            <input type="text" placeholder="Adınızı giriniz..." required>
+            <input type="text" id="ad-soyad" placeholder="Adınızı giriniz..." required>
         </div>
         <div class="form-grup">
             <label>E-posta Adresiniz</label>
-            <input type="email" placeholder="E-posta adresinizi giriniz..." required>
+            <input type="email" id="eposta" placeholder="E-posta adresinizi giriniz..." required>
         </div>
         <div class="form-grup">
             <label>Konu</label>
-            <input type="text" placeholder="Mesajınızın konusu...">
+            <input type="text" id="konu" placeholder="Mesajınızın konusu...">
         </div>
         <div class="form-grup">
             <label>Mesajınız</label>
-            <textarea rows="5" placeholder="Size nasıl yardımcı olabiliriz?" required></textarea>
+            <textarea id="mesaj" rows="5" placeholder="Size nasıl yardımcı olabiliriz?" required></textarea>
         </div>
         <button type="submit" class="btn-gonder">Mesajı Gönder</button>
     </form>
@@ -124,6 +124,56 @@ document.getElementById('appointment-form').addEventListener('submit', function(
     `;
 });
 </script>
+
+
+    <script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyAHZB7f6OAaOcdHa7A53E3iYX0W2Gz2iq4",
+    authDomain: "psikodestek-500c9.firebaseapp.com",
+    projectId: "psikodestek-500c9",
+    storageBucket: "psikodestek-500c9.firebasestorage.app",
+    messagingSenderId: "997849166869",
+    appId: "1:997849166869:web:0f42221d246a98796dca1c",
+    measurementId: "G-7EYN3W01RX"
+  };
+
+  const app = initializeApp(firebaseConfig);
+  const db = getFirestore(app);
+
+  const form = document.getElementById("appointment-form");
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const gonderButonu = form.querySelector(".btn-gonder");
+    gonderButonu.disabled = true;
+    gonderButonu.innerText = "Gönderiliyor...";
+
+    const formVerisi = {
+      adSoyad: document.getElementById("ad-soyad").value,
+      eposta: document.getElementById("eposta").value,
+      konu: document.getElementById("konu").value,
+      mesaj: document.getElementById("mesaj").value,
+      tarih: serverTimestamp()
+    };
+
+    try {
+      await addDoc(collection(db, "mesajlar"), formVerisi);
+      alert("Mesajınız başarıyla veritabanına kaydedildi!");
+      form.reset();
+    } catch (hata) {
+      console.error("Veritabanı hatası:", hata);
+      alert("Bir hata oluştu: " + hata.message);
+    } finally {
+      gonderButonu.disabled = false;
+      gonderButonu.innerText = "Mesajı Gönder";
+    }
+  });
+</script>
+    
 
   
 
